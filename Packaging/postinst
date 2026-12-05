@@ -1,0 +1,28 @@
+#!/bin/sh
+
+set -e
+
+APP=/var/jb/Applications/Cydia.app
+
+chmod 0755 "$APP/Cydia" 2>/dev/null || true
+chmod -R a+rX "$APP" 2>/dev/null || true
+chown -R root:wheel "$APP" 2>/dev/null || true
+
+mkdir -p /var/jb/var/mobile/Library/Cydia/requests
+mkdir -p /var/jb/var/mobile/Library/Cydia/results
+chown -R mobile:mobile /var/jb/var/mobile/Library/Cydia 2>/dev/null || true
+chmod -R 0777 /var/jb/var/mobile/Library/Cydia 2>/dev/null || true
+
+chmod 0755 /var/jb/usr/libexec/cydia-helper 2>/dev/null || true
+
+if [ -x /var/jb/usr/bin/launchctl ]; then
+    /var/jb/usr/bin/launchctl bootout system /var/jb/Library/LaunchDaemons/com.saurik.Cydia.helper.plist 2>/dev/null || true
+    /var/jb/usr/bin/launchctl bootstrap system /var/jb/Library/LaunchDaemons/com.saurik.Cydia.helper.plist 2>/dev/null || true
+    /var/jb/usr/bin/launchctl kickstart -k system/com.saurik.Cydia.helper 2>/dev/null || true
+fi
+
+if [ -x /var/jb/usr/bin/uicache ]; then
+    /var/jb/usr/bin/uicache -p "$APP" 2>/dev/null || true
+fi
+
+exit 0

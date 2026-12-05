@@ -1,0 +1,78 @@
+name: "Cydia .deb"
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    runs-on: macos-latest
+    steps:
+      - name: Xcode Setup
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: Install the toolchain
+        uses: dhinakg/procursus-action@main
+        with:
+          packages: ldid findutils sed coreutils dpkg
+
+      - name: Build the app
+        run: |
+          set -x
+          xcodebuild -project Cydia.xcodeproj -scheme Cydia -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO build
+
+      - name: Build the helper
+        run: ./Packaging/build-helper.sh
+
+      # Signs both with ldid: Xcode's signature leaves the app sandboxed, so it
+      # could not reach dpkg's database or write the helper's queue.
+      - name: Package the .deb
+        run: ./Packaging/build-deb.sh build/Build/Products/Release-iphoneos/Cydia.app build/cydia-helper
+
+      - name: Name the package
+        run: cp build/Cydia_*_iphoneos-arm64.deb build/Cydia.deb
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@main
+        with:
+          name: Cydia
+          path: ${{ github.workspace }}/build/Cydia.deb
+
+      # Rolling tag: the jailbreakme build downloads
+      # https://github.com/Johnnyb1862/Cydia/releases/latest/download/Cydia.deb
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Cydia
+          body: |
+            The newest Cydia .deb for rootless jailbreaks.
+
+            It installs Cydia at /var/jb/Applications/Cydia.app with its root
+            helper, and its package provides cydia, sileo and zebra, so tweaks
+            and packages built for either installer install alongside it.
+
+            Permanent download link:
+            https://github.com/Johnnyb1862/Cydia/releases/latest/download/Cydia.deb
+          files: ${{ github.workspace }}/build/Cydia.deb
+          prerelease: false
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

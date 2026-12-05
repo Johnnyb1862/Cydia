@@ -1,0 +1,11 @@
+#!/bin/sh
+
+if [ -x /var/jb/usr/bin/launchctl ]; then
+    /var/jb/usr/bin/launchctl bootout system /var/jb/Library/LaunchDaemons/com.saurik.Cydia.helper.plist 2>/dev/null || true
+fi
+
+if [ -x /var/jb/usr/bin/uicache ]; then
+    /var/jb/usr/bin/uicache -u /var/jb/Applications/Cydia.app 2>/dev/null || true
+fi
+
+exit 0

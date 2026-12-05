@@ -7,9 +7,13 @@ import SwiftUI
 
 @main
 struct CydiaApp: App {
+    @StateObject private var model = AppModel()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
+                .environmentObject(model)
+                .tint(Theme.accent)
         }
     }
 }
