@@ -10,7 +10,7 @@ struct QueueView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section {
                     summary
@@ -70,10 +70,10 @@ struct QueueView: View {
             .navigationTitle("Install Queue")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Close") { dismiss() }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     if !model.queue.isEmpty {
                         Button("Clear") { model.clearQueue() }
                     }

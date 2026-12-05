@@ -55,7 +55,7 @@ struct RepoSource: Codable, Hashable, Identifiable {
         if !value.hasSuffix("/") {
             value += "/"
         }
-        guard let url = URL(string: value), url.host() != nil else { return nil }
+        guard let url = URL(string: value), !url.hostName.isEmpty else { return nil }
         return url.absoluteString
     }
 

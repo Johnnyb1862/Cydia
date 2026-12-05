@@ -13,9 +13,10 @@ struct SettingsView: View {
     @State private var confirmReset = false
     @State private var isImportingSources = false
     @State private var importSummary: String?
+    @State private var shareItems: [Any] = []
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section("Environment") {
                     InfoRow(title: "Status", value: model.environment.environmentDescription)
@@ -27,10 +28,9 @@ struct SettingsView: View {
                 }
 
                 Section("Sources") {
-                    ShareLink(
-                        item: SourceListFile(sources: model.sources),
-                        preview: SharePreview("Cydia Sources", image: Image(systemName: "shippingbox"))
-                    ) {
+                    Button {
+                        shareSources()
+                    } label: {
                         Label("Share Source List", systemImage: "square.and.arrow.up")
                     }
 
@@ -110,7 +110,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }
                 }
             }
@@ -132,6 +132,9 @@ struct SettingsView: View {
             ) { result in
                 handleImport(result)
             }
+            .sheet(isPresented: isShowingShareSheet) {
+                ShareSheet(items: shareItems)
+            }
             .alert("Sources", isPresented: isShowingImportSummary) {
                 Button("OK", role: .cancel) {
                     importSummary = nil
@@ -140,6 +143,17 @@ struct SettingsView: View {
                 Text(importSummary ?? "")
             }
         }
+    }
+
+    private var isShowingShareSheet: Binding<Bool> {
+        Binding(
+            get: { !shareItems.isEmpty },
+            set: { newValue in
+                if !newValue {
+                    shareItems = []
+                }
+            }
+        )
     }
 
     private var isShowingImportSummary: Binding<Bool> {
@@ -175,8 +189,7 @@ struct SettingsView: View {
         }
     }
 
-    private func importSources(from text: String) async {
-        let addresses = text.components(separatedBy: .newlines)
+    private func importSources(from text: String) async {        let addresses = text.components(separatedBy: .newlines)
             .map { $0.trimmed }
             .filter { !$0.isEmpty && !$0.hasPrefix("#") }
 
@@ -206,18 +219,17 @@ struct SettingsView: View {
             importSummary = "Added \(added) source\(added == 1 ? "" : "s"); skipped \(skipped) that \(skipped == 1 ? "is" : "are") already loaded or unreadable."
         }
     }
-}
 
-/// The loaded sources as a plain text file, one repository address per line.
-struct SourceListFile: Transferable {
-    let sources: [RepoSource]
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .plainText) { item in
-            let text = item.sources.map(\.url).joined(separator: "\n") + "\n"
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Cydia Sources.txt")
-            try? text.write(to: url, atomically: true, encoding: .utf8)
-            return SentTransferredFile(url)
+    /// Writes the loaded sources to a plain text file, one address per line,
+    /// and hands it to the system share sheet.
+    private func shareSources() {
+        let text = model.sources.map(\.url).joined(separator: "\n") + "\n"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Cydia Sources.txt")
+        do {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            shareItems = [url]
+        } catch {
+            importSummary = "Cydia could not write its source list."
         }
     }
 }

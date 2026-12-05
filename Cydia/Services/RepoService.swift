@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import SWCompression
 
 struct RepoSnapshot {
     var source: RepoSource
@@ -37,7 +36,7 @@ enum RepoService {
         let base = ensureSlash(url)
         let release = await fetchRelease(base: base)
 
-        var source = existing ?? RepoSource(url: base.absoluteString, name: base.host() ?? base.absoluteString)
+        var source = existing ?? RepoSource(url: base.absoluteString, name: base.hostName)
         source.url = base.absoluteString
         var fields: [String: String] = [:]
         var entries: [IndexEntry] = []
@@ -60,7 +59,7 @@ enum RepoService {
             candidates = fallbackEntries(for: base)
         }
         guard !candidates.isEmpty else {
-            throw RepoServiceError.noIndex(base.host() ?? base.absoluteString)
+            throw RepoServiceError.noIndex(base.hostName)
         }
 
         var lastError: Error?
@@ -79,7 +78,7 @@ enum RepoService {
                 }
                 let data = try decompress(response.data, path: candidate.url.path)
                 guard let text = String(data: data, encoding: .utf8) else {
-                    lastError = RepoServiceError.noIndex(base.host() ?? base.absoluteString)
+                    lastError = RepoServiceError.noIndex(base.hostName)
                     continue
                 }
 
@@ -90,7 +89,7 @@ enum RepoService {
                     }
                 }
                 guard !packages.isEmpty else {
-                    lastError = RepoServiceError.noIndex(base.host() ?? base.absoluteString)
+                    lastError = RepoServiceError.noIndex(base.hostName)
                     continue
                 }
 
@@ -103,7 +102,7 @@ enum RepoService {
             }
         }
 
-        throw lastError ?? RepoServiceError.unreachable(base.host() ?? base.absoluteString)
+        throw lastError ?? RepoServiceError.unreachable(base.hostName)
     }
 
     // MARK: - Release file
@@ -217,17 +216,7 @@ enum RepoService {
     }
 
     private static func decompress(_ data: Data, path: String) throws -> Data {
-        let lower = path.lowercased()
-        if lower.hasSuffix(".gz") {
-            return try GzipArchive.unarchive(archive: data)
-        }
-        if lower.hasSuffix(".xz") {
-            return try XZArchive.unarchive(archive: data)
-        }
-        if lower.hasSuffix(".bz2") || lower.hasSuffix(".lzma") {
-            throw RepoServiceError.unsupportedArchive(path)
-        }
-        return data
+        try ArchiveDecompression.decompress(data, path: path)
     }
 
     private static func ensureSlash(_ url: URL) -> URL {

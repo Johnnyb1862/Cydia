@@ -43,8 +43,18 @@ struct ChangesView: View {
                 ForEach(grouped) { group in
                     Section {
                         ForEach(group.changes) { change in
-                            NavigationLink(value: change.identifier) {
+                            CompatNavigationLink(value: change.identifier) {
                                 ChangeRow(change: change)
+                            } destination: {
+                                if let package = model.package(for: change.identifier) {
+                                    PackageDetailView(package: package)
+                                } else {
+                                    EmptyStateView(
+                                        symbol: "questionmark.circle",
+                                        title: "Package unavailable",
+                                        message: "\(change.identifier) is no longer published by its source."
+                                    )
+                                }
                             }
                         }
                     } header: {
@@ -55,7 +65,7 @@ struct ChangesView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Changes")
-        .navigationDestination(for: String.self) { identifier in
+        .compatDestination(for: String.self) { identifier in
             if let package = model.package(for: identifier) {
                 PackageDetailView(package: package)
             } else {
@@ -67,7 +77,7 @@ struct ChangesView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     Task { await model.refreshAll() }
                 } label: {

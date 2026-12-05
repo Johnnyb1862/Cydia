@@ -104,7 +104,7 @@ struct DepictionView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack(alignment: .top) {
                 WebView(url: url, model: model)
                     .id(attempt)
@@ -118,14 +118,14 @@ struct DepictionView: View {
                     errorState(error)
                 }
             }
-            .navigationTitle(shownURL.host() ?? url.host() ?? "Depiction")
+            .navigationTitle(shownURL.hostName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Done") { dismiss() }
                 }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    ShareLink(item: shownURL) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    ShareButton(items: [shownURL]) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .accessibilityLabel("Share this page")

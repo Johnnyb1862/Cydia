@@ -30,7 +30,7 @@ for any of those installers see Cydia as their package manager.
    bash Packaging/build-deb.sh /path/to/Cydia.app build/cydia-helper
    ```
 
-This writes `build/Cydia_1.0.1_iphoneos-arm64.deb`.
+This writes `build/Cydia_1.0.2_iphoneos-arm64.deb`.
 
 ## Install it inside Dopamine
 
@@ -42,7 +42,7 @@ Sileo by default. To make Cydia that package manager instead:
 3. Install it from a root shell, for example in NewTerm over SSH:
 
    ```
-   dpkg -i Cydia_1.0.1_iphoneos-arm64.deb
+   dpkg -i Cydia_1.0.2_iphoneos-arm64.deb
    ```
 
    Cydia installs alongside Sileo and Zebra rather than conflicting with
@@ -77,6 +77,15 @@ Sileo and Zebra then shows up as an attempted removal instead of an install.
 The app itself still checks both prefixes (`/var/jb` and `/`) at runtime, but this
 `.deb` is rootless only: a rootful jailbreak would need the same tree without
 the `var/jb` prefix.
+
+## The iOS it runs on
+
+The app is built for **iOS 15.0 and newer**, so it launches on iOS 15.2.1 as well
+as on the newer jailbreaks. It decompresses a repository's index with the system's
+zlib (gzip), and the stack falls back to `NavigationView` on iOS 15 where
+`NavigationStack` does not exist. An index that is only published as `.xz`,
+`.bz2`, `.lzma` or `.zst` is reported as a format Cydia cannot read; the bundled
+repositories publish a plain or `.gz` index.
 
 
 ## Permissions

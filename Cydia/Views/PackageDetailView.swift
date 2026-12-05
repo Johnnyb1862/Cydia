@@ -179,7 +179,7 @@ struct PackageDetailView: View {
                     InfoRow(title: "Author", value: author)
                 }
                 if let source {
-                    NavigationLink(value: RepositoryLink(source: source)) {
+                    CompatNavigationLink(value: RepositoryLink(source: source)) {
                         HStack {
                             Text("Repository")
                             Spacer(minLength: 12)
@@ -187,6 +187,8 @@ struct PackageDetailView: View {
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
+                    } destination: {
+                        SourceDetailView(source: source)
                     }
                 } else {
                     InfoRow(title: "Repository", value: "No longer loaded")
@@ -214,14 +216,14 @@ struct PackageDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationDestination(for: RepositoryLink.self) { link in
+        .compatDestination(for: RepositoryLink.self) { link in
             SourceDetailView(source: link.source)
         }
         .navigationTitle(package.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: package.identifier) {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                ShareButton(items: [package.identifier]) {
                     Image(systemName: "square.and.arrow.up")
                 }
                 .accessibilityLabel("Share package identifier")

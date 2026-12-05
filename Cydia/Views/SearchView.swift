@@ -160,13 +160,15 @@ struct SearchView: View {
             } else {
                 Section {
                     ForEach(results) { package in
-                        NavigationLink(value: package) {
+                        CompatNavigationLink(value: package) {
                             PackageRow(
                                 package: package,
                                 installedVersion: model.installedVersion(of: package.identifier),
                                 sourceName: model.source(for: package.sourceID)?.name,
                                 fallbackIconURL: model.source(for: package.sourceID)?.imageURL
                             )
+                        } destination: {
+                            PackageDetailView(package: package)
                         }
                     }
                 } header: {
@@ -181,13 +183,13 @@ struct SearchView: View {
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Tweaks, packages, identifiers"
         )
-        .navigationDestination(for: DebPackage.self) { package in
+        .compatDestination(for: DebPackage.self) { package in
             PackageDetailView(package: package)
                 .onAppear {
                     model.rememberSearch(query)
                 }
         }
-        .onChange(of: model.sources) { _, sources in
+        .onChange(of: model.sources) { sources in
             if let id = model.searchSource, !sources.contains(where: { $0.id.uuidString == id }) {
                 model.searchSource = nil
             }
@@ -195,7 +197,7 @@ struct SearchView: View {
                 model.searchSection = nil
             }
         }
-        .onChange(of: model.searchSource) { _, _ in
+        .onChange(of: model.searchSource) { _ in
             if let section = model.searchSection, !sections.contains(section) {
                 model.searchSection = nil
             }

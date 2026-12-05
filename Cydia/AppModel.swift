@@ -279,7 +279,7 @@ final class AppModel: ObservableObject {
             throw RepoServiceError.message("That source is already in your list.")
         }
 
-        let placeholder = RepoSource(url: normalized, name: url.host() ?? normalized)
+        let placeholder = RepoSource(url: normalized, name: url.hostName)
         let snapshot = try await RepoService.load(url: url, existing: placeholder)
         let source = snapshot.source
 

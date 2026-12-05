@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import SWCompression
 
 enum DebArchiveError: LocalizedError {
     case notADeb(String)
@@ -64,19 +63,7 @@ enum DebArchive {
             throw DebArchiveError.missingControl
         }
 
-        let archiveName = control.name.lowercased()
-        let tarData: Data
-        if archiveName.hasSuffix(".gz") {
-            tarData = try GzipArchive.unarchive(archive: control.data)
-        } else if archiveName.hasSuffix(".xz") {
-            tarData = try XZArchive.unarchive(archive: control.data)
-        } else if archiveName.hasSuffix(".zst") || archiveName.hasSuffix(".zstd") {
-            throw DebArchiveError.unsupportedCompression("zstd")
-        } else if archiveName.hasSuffix(".bz2") {
-            throw DebArchiveError.unsupportedCompression("bzip2")
-        } else {
-            tarData = control.data
-        }
+        let tarData = try ArchiveDecompression.decompress(control.data, path: control.name)
 
         guard let controlData = try tarEntry(named: "control", in: tarData),
               let text = String(data: controlData, encoding: .utf8),
@@ -138,21 +125,7 @@ enum DebArchive {
             throw DebArchiveError.missingData
         }
 
-        let archiveName = archive.name.lowercased()
-        let tarData: Data
-        if archiveName.hasSuffix(".gz") {
-            tarData = try GzipArchive.unarchive(archive: archive.data)
-        } else if archiveName.hasSuffix(".xz") {
-            tarData = try XZArchive.unarchive(archive: archive.data)
-        } else if archiveName.hasSuffix(".zst") || archiveName.hasSuffix(".zstd") {
-            throw DebArchiveError.unsupportedCompression("zstd")
-        } else if archiveName.hasSuffix(".bz2") {
-            throw DebArchiveError.unsupportedCompression("bzip2")
-        } else if archiveName.hasSuffix(".lzma") {
-            throw DebArchiveError.unsupportedCompression("lzma")
-        } else {
-            tarData = archive.data
-        }
+        let tarData = try ArchiveDecompression.decompress(archive.data, path: archive.name)
 
         return tarEntries(in: tarData)
     }

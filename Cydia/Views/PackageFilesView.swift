@@ -44,7 +44,7 @@ struct PackageFilesView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 if isLoading {
                     Section {
@@ -124,7 +124,7 @@ struct PackageFilesView: View {
             .navigationTitle("Package Files")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Done") { dismiss() }
                 }
             }

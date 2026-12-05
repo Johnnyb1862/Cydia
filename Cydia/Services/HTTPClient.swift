@@ -24,7 +24,7 @@ enum HTTPError: LocalizedError {
         case .invalidURL:
             return "That is not a valid address."
         case .badStatus(let code, let url):
-            return "\(url.host() ?? url.absoluteString) answered \(code)."
+            return "\(url.hostName) answered \(code)."
         case .transport(let message):
             return message
         }

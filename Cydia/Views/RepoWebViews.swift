@@ -23,7 +23,7 @@ struct WebSignInView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack(alignment: .top) {
                 if let signInURL {
                     SignInWebView(url: signInURL, isLoading: $isLoading)
@@ -57,10 +57,10 @@ struct WebSignInView: View {
             .navigationTitle("Sign In")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") { dismiss() }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { capture() }
                         .font(.body.weight(.medium))
                 }
@@ -69,7 +69,7 @@ struct WebSignInView: View {
     }
 
     private func capture() {
-        let host = source.baseURL?.host() ?? ""
+        let host = source.baseURL?.hostName ?? ""
         WKWebsiteDataStore.default().httpCookieStore.getAllCookies { cookies in
             var found: [String: String] = [:]
             for cookie in cookies where cookie.domain.hasSuffix(host) || host.hasSuffix(cookie.domain) {
@@ -99,7 +99,7 @@ struct WebPurchaseView: View {
     @State private var webViewID = UUID()
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack(alignment: .top) {
                 if isReady {
                     DownloadingWebView(
@@ -119,13 +119,13 @@ struct WebPurchaseView: View {
                         .progressViewStyle(.linear)
                 }
             }
-            .navigationTitle(url.host() ?? "Purchase")
+            .navigationTitle(url.hostName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Close") { dismiss() }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }
                 }
             }
@@ -136,7 +136,7 @@ struct WebPurchaseView: View {
     }
 
     private func sendCookies() async {
-        let host = url.host() ?? ""
+        let host = url.hostName
         let store = WKWebsiteDataStore.default().httpCookieStore
         for (name, value) in cookies {
             guard let cookie = HTTPCookie(properties: [

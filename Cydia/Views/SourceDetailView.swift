@@ -68,12 +68,14 @@ struct SourceDetailView: View {
             } else {
                 Section {
                     ForEach(filtered) { package in
-                        NavigationLink(value: package) {
+                        CompatNavigationLink(value: package) {
                             PackageRow(
                                 package: package,
                                 installedVersion: model.installedVersion(of: package.identifier),
                                 fallbackIconURL: current.imageURL
                             )
+                        } destination: {
+                            PackageDetailView(package: package)
                         }
                     }
                 } header: {
@@ -85,7 +87,7 @@ struct SourceDetailView: View {
         .navigationTitle(current.name)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $search, prompt: "Search this source")
-        .navigationDestination(for: DebPackage.self) { package in
+        .compatDestination(for: DebPackage.self) { package in
             PackageDetailView(package: package)
         }
         .safeAreaInset(edge: .top) {
@@ -102,7 +104,7 @@ struct SourceDetailView: View {
             }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button {
                     isShowingAccount = true
                 } label: {

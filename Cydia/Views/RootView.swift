@@ -10,28 +10,28 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            NavigationStack {
+            CompatNavigationStack {
                 SourcesView()
             }
             .tabItem {
                 Label("Sources", systemImage: "shippingbox")
             }
 
-            NavigationStack {
+            CompatNavigationStack {
                 ChangesView()
             }
             .tabItem {
                 Label("Changes", systemImage: "clock.arrow.circlepath")
             }
 
-            NavigationStack {
+            CompatNavigationStack {
                 SearchView()
             }
             .tabItem {
                 Label("Search", systemImage: "magnifyingglass")
             }
 
-            NavigationStack {
+            CompatNavigationStack {
                 InstalledView()
             }
             .tabItem {

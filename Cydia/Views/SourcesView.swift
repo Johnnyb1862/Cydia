@@ -68,8 +68,10 @@ struct SourcesView: View {
                     )
                 } else {
                     ForEach(model.sources) { source in
-                        NavigationLink(value: source) {
+                        CompatNavigationLink(value: source) {
                             SourceRow(source: source)
+                        } destination: {
+                            SourceDetailView(source: source)
                         }
                     }
                     .onDelete { offsets in
@@ -84,11 +86,11 @@ struct SourcesView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Cydia")
-        .navigationDestination(for: RepoSource.self) { source in
+        .compatDestination(for: RepoSource.self) { source in
             SourceDetailView(source: source)
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 Button {
                     activeSheet = .settings
                 } label: {
@@ -97,7 +99,7 @@ struct SourcesView: View {
                 .accessibilityLabel("Settings")
             }
 
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
                 if model.isRefreshing {
                     ProgressView()
                 } else {

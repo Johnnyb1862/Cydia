@@ -12,7 +12,7 @@ struct SourceHealthView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 if model.sources.isEmpty {
                     Section {
@@ -37,7 +37,7 @@ struct SourceHealthView: View {
             .navigationTitle("Source Health")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Done") { dismiss() }
                 }
             }

@@ -1,6 +1,6 @@
 Package: com.saurik.cydia
 Name: Cydia
-Version: 1.0.1
+Version: 1.0.2
 Architecture: iphoneos-arm64
 Description: A package manager for rootless jailbreaks, built to replace Sileo and Zebra.
  Browses APT repositories, resolves dependencies and installs packages through

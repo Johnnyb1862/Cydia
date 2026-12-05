@@ -89,7 +89,7 @@ struct InstalledView: View {
         .navigationTitle("Installed")
         .searchable(text: $query, prompt: "Filter installed packages")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 Menu {
                     Button {
                         model.groupInstalledBySection = false
@@ -107,7 +107,7 @@ struct InstalledView: View {
                 .accessibilityLabel("Layout of installed packages")
             }
 
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button {
                     isShowingActivity = true
                 } label: {
