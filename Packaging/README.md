@@ -17,16 +17,17 @@ for any of those installers see Cydia as their package manager.
 
 1. Build the app for a device: in Xcode choose Product › Archive, then
    Distribute › Copy App to get `Cydia.app`.
-2. Build the helper on a Mac with the iPhoneOS SDK:
+2. Build the helper on a Mac with the iPhoneOS SDK (the scripts are run
+   through `bash` because they may not carry the executable bit):
 
    ```
-   Packaging/build-helper.sh
+   bash Packaging/build-helper.sh
    ```
 
 3. Make the package (`brew install dpkg` first if `dpkg-deb` is missing):
 
    ```
-   Packaging/build-deb.sh /path/to/Cydia.app build/cydia-helper
+   bash Packaging/build-deb.sh /path/to/Cydia.app build/cydia-helper
    ```
 
 This writes `build/Cydia_1.0.0_iphoneos-arm64.deb`.

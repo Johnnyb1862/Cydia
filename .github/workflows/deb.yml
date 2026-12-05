@@ -39,12 +39,12 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO build
 
       - name: Build the helper
-        run: ./Packaging/build-helper.sh
+        run: bash ./Packaging/build-helper.sh
 
       # Signs both with ldid: Xcode's signature leaves the app sandboxed, so it
       # could not reach dpkg's database or write the helper's queue.
       - name: Package the .deb
-        run: ./Packaging/build-deb.sh build/Build/Products/Release-iphoneos/Cydia.app build/cydia-helper
+        run: bash Packaging/build-deb.sh build/Build/Products/Release-iphoneos/Cydia.app build/cydia-helper
 
       - name: Name the package
         run: cp build/Cydia_*_iphoneos-arm64.deb build/Cydia.deb
