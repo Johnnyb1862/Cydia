@@ -26,13 +26,17 @@ if [ ! -f "$HELPER_PATH" ]; then
 fi
 
 rm -rf "$STAGE"
-mkdir -p "$STAGE/Applications" "$STAGE/usr/libexec" "$STAGE/Library/LaunchDaemons" "$STAGE/DEBIAN"
+# A rootless jailbreak mounts its root filesystem read-only and installs every
+# package under /var/jb, so the paths in the .deb start with var/jb; the same
+# paths a rootful package would carry, one level down.
+mkdir -p "$STAGE/var/jb/Applications" "$STAGE/var/jb/usr/libexec" \
+    "$STAGE/var/jb/Library/LaunchDaemons" "$STAGE/DEBIAN"
 
-cp -R "$APP_PATH" "$STAGE/Applications/Cydia.app"
-cp "$HELPER_PATH" "$STAGE/usr/libexec/cydia-helper"
-chmod 0755 "$STAGE/usr/libexec/cydia-helper" "$STAGE/Applications/Cydia.app/Cydia"
-chmod -R a+rX "$STAGE/Applications/Cydia.app"
-cp "$ROOT/Packaging/com.saurik.Cydia.helper.plist" "$STAGE/Library/LaunchDaemons/"
+cp -R "$APP_PATH" "$STAGE/var/jb/Applications/Cydia.app"
+cp "$HELPER_PATH" "$STAGE/var/jb/usr/libexec/cydia-helper"
+chmod 0755 "$STAGE/var/jb/usr/libexec/cydia-helper" "$STAGE/var/jb/Applications/Cydia.app/Cydia"
+chmod -R a+rX "$STAGE/var/jb/Applications/Cydia.app"
+cp "$ROOT/Packaging/com.saurik.Cydia.helper.plist" "$STAGE/var/jb/Library/LaunchDaemons/"
 cp "$ROOT/Packaging/control" "$STAGE/DEBIAN/control"
 cp "$ROOT/Packaging/postinst" "$STAGE/DEBIAN/postinst"
 cp "$ROOT/Packaging/prerm" "$STAGE/DEBIAN/prerm"
@@ -42,9 +46,9 @@ chmod 0755 "$STAGE/DEBIAN/postinst" "$STAGE/DEBIAN/prerm"
 # (platform-application, no sandbox) or iOS keeps them sandboxed and unable to
 # run dpkg. ldid applies them to a copy of the Xcode signature.
 if command -v ldid >/dev/null 2>&1; then
-    ldid -S"$ROOT/Packaging/app.entitlements.plist" "$STAGE/Applications/Cydia.app/Cydia"
-    ldid -S"$ROOT/Packaging/helper/entitlements.plist" "$STAGE/usr/libexec/cydia-helper"
-    chmod 0755 "$STAGE/usr/libexec/cydia-helper" "$STAGE/Applications/Cydia.app/Cydia"
+    ldid -S"$ROOT/Packaging/app.entitlements.plist" "$STAGE/var/jb/Applications/Cydia.app/Cydia"
+    ldid -S"$ROOT/Packaging/helper/entitlements.plist" "$STAGE/var/jb/usr/libexec/cydia-helper"
+    chmod 0755 "$STAGE/var/jb/usr/libexec/cydia-helper" "$STAGE/var/jb/Applications/Cydia.app/Cydia"
 else
     echo "warning: ldid not found. The .deb will install a sandboxed Cydia:" >&2
     echo "         sign both with Packaging/app.entitlements.plist and" >&2

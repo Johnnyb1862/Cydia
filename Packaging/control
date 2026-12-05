@@ -1,6 +1,6 @@
 Package: com.saurik.cydia
 Name: Cydia
-Version: 1.0.0
+Version: 1.0.1
 Architecture: iphoneos-arm64
 Description: A package manager for rootless jailbreaks, built to replace Sileo and Zebra.
  Browses APT repositories, resolves dependencies and installs packages through
@@ -11,6 +11,4 @@ Section: Packaging
 Priority: optional
 Depends: firmware (>= 15.0), dpkg
 Provides: cydia, cydia-installer, sileo, org.coolstar.sileo, zebra, xyz.willy.zebra
-Replaces: sileo, org.coolstar.sileo, zebra, xyz.willy.zebra
-Conflicts: sileo, org.coolstar.sileo, zebra, xyz.willy.zebra
 Tag: purpose::console, role::hacker

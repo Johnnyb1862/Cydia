@@ -30,7 +30,7 @@ for any of those installers see Cydia as their package manager.
    bash Packaging/build-deb.sh /path/to/Cydia.app build/cydia-helper
    ```
 
-This writes `build/Cydia_1.0.0_iphoneos-arm64.deb`.
+This writes `build/Cydia_1.0.1_iphoneos-arm64.deb`.
 
 ## Install it inside Dopamine
 
@@ -42,12 +42,19 @@ Sileo by default. To make Cydia that package manager instead:
 3. Install it from a root shell, for example in NewTerm over SSH:
 
    ```
-   dpkg -i Cydia_1.0.0_iphoneos-arm64.deb
+   dpkg -i Cydia_1.0.1_iphoneos-arm64.deb
    ```
 
-   The package conflicts with Sileo and Zebra, so dpkg removes whichever is
-   there and keeps Cydia in their place. `uicache` runs from the postinst, so
-   the app appears on the Home Screen straight away.
+   Cydia installs alongside Sileo and Zebra rather than conflicting with
+   them, so nothing else is touched. Once Cydia is installed, remove either
+   one on its own if you don't want it:
+
+   ```
+   dpkg -r sileo zebra
+   ```
+
+   `uicache` runs from the postinst, so the app appears on the Home Screen
+   straight away.
 4. Open Cydia once: it detects `/var/jb`, reads dpkg's database and starts the
    helper. Sources, changes, search and installed packages work from then on,
    and the queue installs through the helper.
@@ -57,12 +64,19 @@ To have Dopamine ship Cydia from the start, its own bootstrap has to carry the
 archive it unpacks, and keep the same identifiers this control file already
 provides. That fork is Dopamine's code, not this repository's.
 
-## The rootful note
+## The rootless layout
 
-The app checks both layouts: `/var/jb` for rootless and `/` for rootful, and
-ships `iphoneos-arm64` only. A rootful jailbreak on iOS 15 uses the same
-rootless packages on Dopamine-era devices, so build with
-`ARCHS=arm64` for a specific device if dpkg reports it needs `iphoneos-arm`.
+The package ships `iphoneos-arm64` and stages every path one level down, under
+`var/jb`: `var/jb/Applications/Cydia.app`, its helper at
+`var/jb/usr/libexec/cydia-helper` and the launch daemon in
+`var/jb/Library/LaunchDaemons`. A rootless jailbreak mounts the root
+filesystem read-only, so a package with the paths at the root (`Applications`,
+`usr`, `Library`) cannot be unpacked and its install fails; its conflict with
+Sileo and Zebra then shows up as an attempted removal instead of an install.
+
+The app itself still checks both prefixes (`/var/jb` and `/`) at runtime, but this
+`.deb` is rootless only: a rootful jailbreak would need the same tree without
+the `var/jb` prefix.
 
 
 ## Permissions
